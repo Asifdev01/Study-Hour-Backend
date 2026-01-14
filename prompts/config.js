@@ -1,6 +1,6 @@
 module.exports = {
     prompt: {
-        coursePrompt: `with a course title: {{courseTitle}} and a course overview: {{courseOverview}}. Using these inputs, create a well-structured JSON that represents the course. The JSON should include the following keys:
+        coursePrompt: `i want to generate this course as a json object. With a course title: {{courseTitle}} and a course overview: {{courseOverview}}. Using these inputs, create a well-structured JSON that represents the course. The JSON should include the following keys:
 
 1. "courseTitle": A string representing the course title (use the provided title).
 2. "courseOverview": A string that gives a brief description of the course (use the provided overview).
@@ -18,10 +18,10 @@ module.exports = {
          - "options": An array of strings representing multiple-choice answers.
          - "correctOption": An integer representing the index (starting at 0) of the correct answer in the options array.
 
-keep in mind that, assume the course is organized into 4 weeks with each week containing 5 days (monday to friday). Make sure to full the data in all week and all day object The topics, video URLs, and quiz details can be generated using content relevant to the that days topic. Ensure the JSON is properly formatted and valid.
-please generate FUll code.
+keep in mind that, assume the course is organized into 1 weeks with each week containing 2 days (monday to tuesday). Make sure to full the data in all week and all day object The topics, video URLs, and quiz details can be generated using content relevant to the that days topic. Ensure the JSON is properly formatted and valid.
+please generate complete object.
 Generate the JSON structure based on these guidelines.
 `
     }
-  
+
 };

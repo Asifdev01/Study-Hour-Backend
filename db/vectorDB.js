@@ -9,8 +9,14 @@ class VectorDatabaseService {
     // Validate required environment variables; enable vector DB only when configured
     this.enabled = true;
     const missing = this.validateEnvironmentVariables();
-    if (missing.length > 0) {
-      console.warn(`VectorDB disabled. Missing env vars: ${missing.join(', ')}`);
+    const USE_MOCK_GEMINI = process.env.USE_MOCK_GEMINI === 'true';
+
+    if (missing.length > 0 || USE_MOCK_GEMINI) {
+      if (USE_MOCK_GEMINI) {
+        console.warn('VectorDB disabled (Mock Mode enabled).');
+      } else {
+        console.warn(`VectorDB disabled. Missing env vars: ${missing.join(', ')}`);
+      }
       this.enabled = false;
       this.config = {};
       this.pc = null;
@@ -39,9 +45,9 @@ class VectorDatabaseService {
    */
   validateEnvironmentVariables() {
     const requiredVars = [
-      'PINECONE_API_KEY', 
-      'PINECONE_ENVIRONMENT', 
-      'PINECONE_INDEX', 
+      'PINECONE_API_KEY',
+      'PINECONE_ENVIRONMENT',
+      'PINECONE_INDEX',
       'GEMINI_API_KEY'
     ];
     const missing = requiredVars.filter(v => !process.env[v]);
@@ -75,7 +81,7 @@ class VectorDatabaseService {
    */
   async getIndex() {
     const indexName = this.config.indexName;
-    
+
     if (!this.enabled || !this.pc) {
       throw new Error('VectorDB is not enabled or Pinecone client not initialized');
     }
@@ -83,7 +89,7 @@ class VectorDatabaseService {
     try {
       // List existing indexes
       const indexes = await this.pc.listIndexes();
-      
+
       // Check if index exists
       const indexExists = indexes.indexes?.some(
         index => index.name === indexName
@@ -103,11 +109,11 @@ class VectorDatabaseService {
             }
           },
           deletionProtection: 'disable',
-          tags: { environment: 'development' }, 
+          tags: { environment: 'development' },
         });
-        
+
         // console.log('Dense index model:', denseIndexModel);
-        
+
         console.log(`Index ${indexName} created`);
       }
 

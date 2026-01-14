@@ -18,6 +18,8 @@ const ALLOWED_DOMAINS = process.env.ALLOWED_DOMAINS || "*";
 // Middleware
 app.use(cors({
   origin: ALLOWED_DOMAINS.split(","),
+  methods: ["GET", "POST"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 }));
 
@@ -72,8 +74,17 @@ app.use((err, req, res, next) => {
     console.warn(err.message);
   }
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`❌ Port ${PORT} is already in use. Please close other terminals or processes running on this port.`);
+      process.exit(1);
+    } else {
+      console.error('❌ Server error:', err);
+    }
   });
 })();
 

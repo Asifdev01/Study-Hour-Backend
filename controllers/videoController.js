@@ -1,5 +1,6 @@
 const axios = require('axios');
 const vectorDB = require('../db/vectorDB')
+const { USE_MOCK_GEMINI } = require('../services/geminiService');
 require('dotenv').config();
 
 
@@ -109,13 +110,30 @@ async function analyzeSimilarity(userTopic, userDescription, videos) {
     ],
     "bestMatch": 0 // zero-based index of the best matching video
   }
+
+    IMPORTANT RULES TO KEEP IN MIND:
+    1. The JSON object must be valid and can be parsed by JSON.parse().
+    2. The JSON object must be a complete JSON object.
+
   `;
 
   try {
+    if (USE_MOCK_GEMINI) {
+      return {
+        rankings: videos.map((_, index) => ({
+          videoIndex: index,
+          score: 100 - (index * 10),
+          reasoning: "Mock match"
+        })),
+        bestMatch: 0
+      };
+    }
+
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
 
+    console.log(result);
     // Extract JSON object from the response
     const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/{[\s\S]*}/);
     const jsonString = jsonMatch ? jsonMatch[1] || jsonMatch[0] : '';
@@ -142,6 +160,7 @@ const findMatchingVideo = async (req, res) => {
       return res.status(400).json({ error: 'Topic is required' });
     }
 
+
     // Search YouTube for videos related to the topic
     const videos = await searchYouTubeVideos(topic);
 
@@ -151,6 +170,7 @@ const findMatchingVideo = async (req, res) => {
 
     // Analyze videos for semantic similarity
     const analysis = await analyzeSimilarity(topic, description || '', videos);
+
 
     // Get the best match
     const bestVideoIndex = analysis.bestMatch;
@@ -194,7 +214,10 @@ const getPerfectVideoLink = async (topic, description) => {
       throw new Error('No videos found for the given topic');
     }
 
-
+    if (USE_MOCK_GEMINI) {
+      console.log("🚀 Using Mock Video selection for development");
+      return videos[0].youtubeLink;
+    }
 
     // Analyze videos for semantic similarity
     const analysis = await analyzeSimilarity(topic, description || '', videos);
